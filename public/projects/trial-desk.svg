@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tdBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141414"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="tdCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1f1f"/>
+      <stop offset="100%" stop-color="#171717"/>
+    </linearGradient>
+    <linearGradient id="tdAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect width="800" height="500" fill="url(#tdBg)" rx="16"/>
+  <rect x="1" y="1" width="798" height="498" fill="none" stroke="#262626" stroke-width="1.5" rx="15"/>
+
+  <!-- Subtle grid lines -->
+  <g opacity="0.05" stroke="#ffffff" stroke-width="1">
+    <line x1="0" y1="100" x2="800" y2="100"/>
+    <line x1="0" y1="200" x2="800" y2="200"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="400" x2="800" y2="400"/>
+    <line x1="200" y1="0" x2="200" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+    <line x1="600" y1="0" x2="600" y2="500"/>
+  </g>
+
+  <!-- Browser Window Top Bar -->
+  <rect x="30" y="25" width="740" height="38" rx="8" fill="#181818" stroke="#2c2c2c" stroke-width="1"/>
+  <circle cx="50" cy="44" r="5" fill="#ef4444" opacity="0.8"/>
+  <circle cx="68" cy="44" r="5" fill="#f59e0b" opacity="0.8"/>
+  <circle cx="86" cy="44" r="5" fill="#10b981" opacity="0.8"/>
+  
+  <rect x="110" y="34" width="260" height="20" rx="4" fill="#0f0f0f" stroke="#262626" stroke-width="1"/>
+  <text x="122" y="48" font-family="monospace" font-size="10" fill="#888888">trial-desk.internal/cases/miller-v-corp</text>
+
+  <rect x="660" y="33" width="95" height="22" rx="4" fill="#222" stroke="#333" stroke-width="1"/>
+  <circle cx="673" cy="44" r="3" fill="#10b981"/>
+  <text x="682" y="48" font-family="sans-serif" font-size="9" fill="#aaa" font-weight="500">FastAPI Active</text>
+
+  <!-- Sidebar: Cases & Hearings -->
+  <rect x="30" y="75" width="180" height="395" rx="8" fill="url(#tdCard)" stroke="#262626" stroke-width="1"/>
+  <text x="45" y="102" font-family="sans-serif" font-size="11" fill="#ededed" font-weight="600" letter-spacing="0.5">CASES &amp; CLIENTS</text>
+
+  <!-- Active Case Item -->
+  <rect x="40" y="115" width="160" height="48" rx="6" fill="#292929" stroke="#3b82f6" stroke-width="1"/>
+  <text x="50" y="133" font-family="sans-serif" font-size="11" fill="#ffffff" font-weight="600">Miller v. Apex Corp</text>
+  <text x="50" y="150" font-family="monospace" font-size="9" fill="#93c5fd">Next Hearing: Oct 24</text>
+
+  <!-- Case Item 2 -->
+  <rect x="40" y="172" width="160" height="42" rx="6" fill="#161616" stroke="#262626" stroke-width="1"/>
+  <text x="50" y="190" font-family="sans-serif" font-size="10" fill="#a3a3a3">State Arbitration File</text>
+  <text x="50" y="204" font-family="monospace" font-size="8" fill="#666">Hearing Pending</text>
+
+  <!-- Case Item 3 -->
+  <rect x="40" y="222" width="160" height="42" rx="6" fill="#161616" stroke="#262626" stroke-width="1"/>
+  <text x="50" y="240" font-family="sans-serif" font-size="10" fill="#a3a3a3">Hartford Patent Review</text>
+  <text x="50" y="254" font-family="monospace" font-size="8" fill="#666">3 Documents Indexed</text>
+
+  <!-- Quick Stats -->
+  <rect x="40" y="380" width="160" height="75" rx="6" fill="#141414" stroke="#222" stroke-width="1"/>
+  <text x="50" y="400" font-family="monospace" font-size="9" fill="#777">VECTOR INDEX</text>
+  <text x="50" y="418" font-family="sans-serif" font-size="14" fill="#ededed" font-weight="700">1,420 Chunks</text>
+  <text x="50" y="438" font-family="sans-serif" font-size="9" fill="#10b981">● Gemini Embeddings synced</text>
+
+  <!-- Main Workspace: Document Summary -->
+  <rect x="222" y="75" width="290" height="395" rx="8" fill="url(#tdCard)" stroke="#262626" stroke-width="1"/>
+  <rect x="235" y="90" width="110" height="18" rx="9" fill="#252525"/>
+  <text x="245" y="103" font-family="monospace" font-size="9" fill="#a3a3a3">CASE BRIEF.PDF</text>
+  
+  <text x="235" y="132" font-family="sans-serif" font-size="14" fill="#ffffff" font-weight="700">Document Intelligence</text>
+  <text x="235" y="148" font-family="sans-serif" font-size="10" fill="#888">Generated with LangChain + Google Gemini</text>
+
+  <!-- Summary Box -->
+  <rect x="235" y="165" width="264" height="145" rx="6" fill="#141414" stroke="#2d2d2d" stroke-width="1"/>
+  <text x="248" y="186" font-family="sans-serif" font-size="10" fill="#60a5fa" font-weight="600">KEY CLAUSES &amp; SUMMARY</text>
+  <text x="248" y="206" font-family="sans-serif" font-size="10" fill="#cccccc" font-weight="400">1. Liability cap: Section 8.4 specifies</text>
+  <text x="262" y="221" font-family="sans-serif" font-size="10" fill="#888888">standard indemnification thresholds.</text>
+  <text x="248" y="241" font-family="sans-serif" font-size="10" fill="#cccccc" font-weight="400">2. Breach notice: 14-day cure period</text>
+  <text x="262" y="256" font-family="sans-serif" font-size="10" fill="#888888">applicable under jurisdiction clause.</text>
+  <text x="248" y="276" font-family="sans-serif" font-size="10" fill="#cccccc" font-weight="400">3. Deposition transcript matches</text>
+  <text x="262" y="291" font-family="sans-serif" font-size="10" fill="#888888">testimony presented in Exhibit B.</text>
+
+  <!-- Tags -->
+  <rect x="235" y="325" width="70" height="22" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="242" y="340" font-family="monospace" font-size="9" fill="#93c5fd">RAG Active</text>
+  
+  <rect x="312" y="325" width="85" height="22" rx="4" fill="#202020" stroke="#303030" stroke-width="1"/>
+  <text x="320" y="340" font-family="monospace" font-size="9" fill="#aaa">MongoDB Sync</text>
+
+  <rect x="235" y="365" width="264" height="90" rx="6" fill="#161616" stroke="#242424" stroke-width="1"/>
+  <text x="248" y="388" font-family="monospace" font-size="9" fill="#666">UPCOMING HEARING AGENDA</text>
+  <text x="248" y="408" font-family="sans-serif" font-size="11" fill="#fff" font-weight="500">Cross-examination witness prep</text>
+  <text x="248" y="426" font-family="sans-serif" font-size="9" fill="#888">Courtroom 4B · Honorable Judge Evans</text>
+  <text x="248" y="442" font-family="sans-serif" font-size="9" fill="#3b82f6">3 associated PDF exhibits attached &rarr;</text>
+
+  <!-- Right Panel: AI Chat Assistant -->
+  <rect x="524" y="75" width="246" height="395" rx="8" fill="url(#tdCard)" stroke="#262626" stroke-width="1"/>
+  <text x="540" y="102" font-family="sans-serif" font-size="12" fill="#ffffff" font-weight="600">AI Lawyer Assistant</text>
+  <text x="540" y="117" font-family="monospace" font-size="8" fill="#10b981">Grounded in case documents</text>
+
+  <!-- User Chat Bubble -->
+  <rect x="536" y="135" width="222" height="52" rx="8" fill="#252525" stroke="#353535" stroke-width="1"/>
+  <text x="546" y="152" font-family="sans-serif" font-size="9" fill="#93c5fd" font-weight="600">You (Counsel):</text>
+  <text x="546" y="168" font-family="sans-serif" font-size="9" fill="#e5e5e5">What was the arbitration deadline</text>
+  <text x="546" y="180" font-family="sans-serif" font-size="9" fill="#e5e5e5">stipulated in the agreement?</text>
+
+  <!-- Assistant Response Bubble -->
+  <rect x="536" y="198" width="222" height="98" rx="8" fill="#171e2e" stroke="#1e3a8a" stroke-width="1"/>
+  <text x="546" y="215" font-family="sans-serif" font-size="9" fill="#60a5fa" font-weight="600">Trial-Desk Assistant:</text>
+  <text x="546" y="231" font-family="sans-serif" font-size="9" fill="#e2e8f0">According to Paragraph 14(c) of</text>
+  <text x="546" y="244" font-family="sans-serif" font-size="9" fill="#e2e8f0">Exhibit A, arbitration must be filed</text>
+  <text x="546" y="257" font-family="sans-serif" font-size="9" fill="#e2e8f0">within 30 calendar days following</text>
+  <text x="546" y="270" font-family="sans-serif" font-size="9" fill="#e2e8f0">formal notice of dispute.</text>
+  <text x="546" y="285" font-family="monospace" font-size="8" fill="#38bdf8">[Source: Exhibit_A_Contract.pdf #p14]</text>
+
+  <!-- Follow-up Question -->
+  <rect x="536" y="308" width="222" height="42" rx="8" fill="#252525" stroke="#353535" stroke-width="1"/>
+  <text x="546" y="325" font-family="sans-serif" font-size="9" fill="#93c5fd" font-weight="600">You (Counsel):</text>
+  <text x="546" y="340" font-family="sans-serif" font-size="9" fill="#e5e5e5">Draft a 1-paragraph summary for client.</text>
+
+  <!-- Chat Input Bar -->
+  <rect x="536" y="420" width="222" height="36" rx="6" fill="#131313" stroke="#2c2c2c" stroke-width="1"/>
+  <text x="548" y="442" font-family="sans-serif" font-size="9" fill="#666">Ask about case documents or hearings...</text>
+  <rect x="726" y="427" width="24" height="22" rx="4" fill="#3b82f6"/>
+  <text x="734" y="442" font-family="sans-serif" font-size="11" fill="#fff" font-weight="bold">&rarr;</text>
+</svg>

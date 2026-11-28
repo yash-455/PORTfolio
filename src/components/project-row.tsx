@@ -19,11 +19,11 @@ export function ProjectRow({ project }: { project: Project }) {
         <h3 className="font-display font-bold text-3xl md:text-4xl text-foreground tracking-tight mb-2">
           {project.title}
         </h3>
-        <div className="text-xs tracking-widest uppercase text-muted flex gap-2 items-center mb-6">
-          <span>{project.year}</span>
-          <span>&middot;</span>
-          <span>{project.role}</span>
-        </div>
+        {(project.year || project.role) && (
+          <div className="text-xs tracking-widest uppercase text-muted flex gap-2 items-center mb-6">
+            <span>{[project.year, project.role].filter(Boolean).join(" · ")}</span>
+          </div>
+        )}
         <div className="flex gap-6 text-sm">
           {liveUrl && (
             <a href={liveUrl} target="_blank" rel="noreferrer" className="underline decoration-border hover:text-foreground hover:decoration-foreground underline-offset-4 transition-all">

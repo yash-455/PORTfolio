@@ -66,6 +66,19 @@ export function HeroLanding() {
           <ScrambleName />
         </h1>
       </section>
+
+      <footer className="landing-footer">
+        <span>&copy; 2026 Yash Patel</span>
+        <div className="landing-socials" aria-label="Social links">
+          <a href="https://github.com/yash-455" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/yash-patel-72903839a/" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <a href="mailto:your.email@example.com">Email</a>
+        </div>
+      </footer>
     </main>
   );
 }

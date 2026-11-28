@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 const SunIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -31,12 +32,46 @@ export function ThemeToggle() {
   if (!mounted) return <div className="w-10 h-10" />;
 
   const isDark = resolvedTheme === "dark";
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = isDark ? "light" : "dark";
+    const viewTransitionDocument = document as Document & {
+      startViewTransition?: (callback: () => void) => ViewTransition;
+    };
+
+    if (!viewTransitionDocument.startViewTransition) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const root = document.documentElement;
+    const { clientX, clientY } = event;
+    const radius = Math.hypot(
+      Math.max(clientX, window.innerWidth - clientX),
+      Math.max(clientY, window.innerHeight - clientY),
+    );
+
+    root.style.setProperty("--theme-transition-x", `${clientX}px`);
+    root.style.setProperty("--theme-transition-y", `${clientY}px`);
+    root.style.setProperty("--theme-transition-radius", `${radius}px`);
+    root.setAttribute("data-theme-transition", "");
+
+    const transition = viewTransitionDocument.startViewTransition.call(document, () => {
+      flushSync(() => setTheme(nextTheme));
+    });
+
+    void transition.finished.finally(() => {
+      root.removeAttribute("data-theme-transition");
+      root.style.removeProperty("--theme-transition-x");
+      root.style.removeProperty("--theme-transition-y");
+      root.style.removeProperty("--theme-transition-radius");
+    });
+  };
 
   return (
     <button
       type="button"
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={toggleTheme}
       className="text-muted hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10 w-10 h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer"
     >
       {isDark ? <MoonIcon /> : <SunIcon />}

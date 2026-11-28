@@ -83,6 +83,7 @@ const CLIP =
 
 const SHARE = { duration: 0.45, ease: ease.resize };
 const LANDING_PATH = '/';
+const NAVIGATION_ORDER = ['/', '/experience', '/projects', '/about', '/contact'];
 
 const radii = new Map<string, string>();
 
@@ -382,6 +383,7 @@ function PageTransition({
   const landingDirectionRef = React.useRef<'from-bottom' | 'from-top' | null>(
     null,
   );
+  const navigationDirectionRef = React.useRef<'forward' | 'back' | null>(null);
   const localRef = React.useRef<HTMLDivElement>(null);
   React.useImperativeHandle(ref, () => localRef.current as HTMLDivElement);
   const styleRef = React.useRef<HTMLStyleElement>(null);
@@ -394,14 +396,27 @@ function PageTransition({
   const className = `page-transition-${id.replace(/[^a-z0-9]/gi, '')}`;
 
   React.useInsertionEffect(() => {
+    const previousPathname = previousPathnameRef.current;
     landingDirectionRef.current =
-      previousPathnameRef.current === LANDING_PATH
+      previousPathname === LANDING_PATH
         ? pathname === LANDING_PATH
           ? null
           : 'from-bottom'
         : pathname === LANDING_PATH
           ? 'from-top'
           : null;
+
+    const previousIndex = NAVIGATION_ORDER.indexOf(previousPathname);
+    const currentIndex = NAVIGATION_ORDER.indexOf(pathname);
+    navigationDirectionRef.current =
+      previousIndex === -1 || currentIndex === -1
+        ? null
+        : currentIndex < previousIndex
+          ? 'back'
+          : currentIndex > previousIndex
+            ? 'forward'
+            : null;
+
     previousPathnameRef.current = pathname;
   }, [pathname]);
 
@@ -441,18 +456,18 @@ function PageTransition({
     refreshStyle();
     const named = types.find((type): type is Effect => type in EFFECTS);
     const enter = frameOf(localRef.current!, pointRef.current);
-    const exit = exitRef.current ?? enter;
     const isLandingTransition = landingDirectionRef.current !== null;
-    const requestedEffect = named ?? effectRef.current;
-    const selectedEffect: Effect = reduce
+    const selectedEffect = reduce
       ? 'fade'
       : isLandingTransition
-        ? 'stack'
-        : requestedEffect;
+          ? 'stack'
+          : named ?? effectRef.current;
     const back =
-      landingDirectionRef.current === 'from-top' || types.includes('nav-back');
+      landingDirectionRef.current === 'from-top' ||
+      navigationDirectionRef.current === 'back' ||
+      types.includes('nav-back');
 
-    return EFFECTS[selectedEffect](back, enter, exit);
+    return EFFECTS[selectedEffect](back, enter, exitRef.current ?? enter);
   };
 
   return (
