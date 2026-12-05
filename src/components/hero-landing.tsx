@@ -45,15 +45,22 @@ export function HeroLanding() {
       <Header />
 
       <section className="landing-hero">
-        <p className="hero-statement">
-          I build and ship complete
-          <br />
-          software products, from the
-          <br />
-          interface to the database to
-          <br />
-          the deploy pipeline.
-        </p>
+        <div className="hero-top">
+          <p className="hero-statement">
+            I build and ship complete
+            <br />
+            software products, from the
+            <br />
+            interface to the database to
+            <br />
+            the deploy pipeline.
+          </p>
+
+          <div className="hero-quick-links">
+            <Link href="/projects">Explore Projects &rarr;</Link>
+            <Link href="/about">About Me &rarr;</Link>
+          </div>
+        </div>
 
         <div className="hero-bottom">
           <div className="hero-meta" aria-label="Profile highlights">

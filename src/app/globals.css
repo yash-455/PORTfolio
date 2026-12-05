@@ -184,6 +184,14 @@ body:has(.landing-shell) .site-footer {
   padding: 128px 28px 32px;
 }
 
+.hero-top {
+  display: contents;
+}
+
+.hero-quick-links {
+  display: none;
+}
+
 .hero-statement {
   margin: 0;
   animation: hero-copy-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
@@ -334,19 +342,61 @@ body:has(.landing-shell) .site-footer {
     position: static;
     flex: 1 1 auto;
     gap: 36px;
-    padding: 36px 22px 20px;
+    padding: clamp(48px, 10svh, 96px) 22px 24px;
+  }
+
+  .hero-top {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .hero-quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    animation: hero-meta-in 700ms ease-out 700ms both;
+    font-family: var(--font-sans);
+    font-size: 13px;
+  }
+
+  .hero-quick-links a:first-child {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+    color: var(--foreground);
+    font-weight: 500;
+    transition: background-color 180ms ease;
+  }
+
+  .hero-quick-links a:first-child:hover {
+    background: color-mix(in srgb, var(--foreground) 16%, transparent);
+  }
+
+  .hero-quick-links a:last-child {
+    color: var(--landing-muted);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 180ms ease;
+  }
+
+  .hero-quick-links a:last-child:hover {
+    color: var(--foreground);
   }
 
   .hero-statement {
-    font-size: clamp(22px, 3.8vw, 38px);
-    line-height: 1.28;
+    font-size: clamp(26px, 4.4vw, 42px);
+    line-height: 1.32;
     letter-spacing: -0.04em;
   }
 
   .hero-bottom {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 22px;
     margin-top: auto;
   }
 
@@ -412,17 +462,25 @@ body:has(.landing-shell) .site-footer {
 
   .landing-hero {
     gap: 32px;
-    padding: 36px 20px 18px;
+    padding: clamp(40px, 9svh, 80px) 20px 20px;
+  }
+
+  .hero-top {
+    gap: 22px;
+  }
+
+  .hero-quick-links {
+    font-size: 12px;
   }
 
   .hero-statement {
-    font-size: clamp(20px, 5.5vw, 30px);
-    line-height: 1.28;
+    font-size: clamp(21px, 5.8vw, 32px);
+    line-height: 1.32;
     letter-spacing: -0.04em;
   }
 
   .hero-bottom {
-    gap: 18px;
+    gap: 20px;
   }
 
   .hero-meta {
@@ -446,6 +504,7 @@ body:has(.landing-shell) .site-footer {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-statement,
+  .hero-quick-links,
   .hero-meta,
   .hero-name {
     animation: none;
