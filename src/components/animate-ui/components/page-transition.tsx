@@ -239,7 +239,7 @@ const EFFECTS: Record<
       exit: {
         transform: ['none', 'scale(0.94)'],
         transformOrigin: [middle(exit), middle(exit)],
-        opacity: [1, 0.6],
+        opacity: [1, 0],
         transition: { duration: 0.5, ease: ease.resize },
       },
     };
@@ -288,10 +288,21 @@ function pickEffect(previous?: Effect): Effect {
   return choices[Math.floor(Math.random() * choices.length)]!;
 }
 
-function frameOf(element: HTMLElement, point?: { x: number; y: number }) {
+function frameOf(element: HTMLElement | null, point?: { x: number; y: number }): Frame {
+  if (!element) {
+    const width = typeof window !== 'undefined' ? window.innerWidth : 1000;
+    const height = typeof window !== 'undefined' ? window.innerHeight : 800;
+    return {
+      width,
+      top: 0,
+      bottom: height,
+      x: width / 2,
+      y: height / 2,
+    };
+  }
   const rect = element.getBoundingClientRect();
   const top = Math.min(Math.max(0, -rect.top), rect.height);
-  const bottom = Math.max(top, Math.min(rect.height, innerHeight - rect.top));
+  const bottom = Math.max(top, Math.min(rect.height, (typeof window !== 'undefined' ? window.innerHeight : 800) - rect.top));
   return {
     width: rect.width,
     top,
@@ -301,7 +312,8 @@ function frameOf(element: HTMLElement, point?: { x: number; y: number }) {
   };
 }
 
-function backgroundOf(element: HTMLElement) {
+function backgroundOf(element: HTMLElement | null) {
+  if (!element) return 'canvas';
   for (
     let node: HTMLElement | null = element;
     node;
@@ -314,7 +326,8 @@ function backgroundOf(element: HTMLElement) {
   return 'canvas';
 }
 
-function clipRadius(element: HTMLElement) {
+function clipRadius(element: HTMLElement | null) {
+  if (!element) return '0px';
   const own = getComputedStyle(element).borderRadius;
   if (own !== '0px') return own;
   let parent = element.parentElement;
@@ -418,6 +431,9 @@ function PageTransition({
             : null;
 
     previousPathnameRef.current = pathname;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }, [pathname]);
 
   React.useLayoutEffect(() => {
@@ -455,7 +471,7 @@ function PageTransition({
     markRoot();
     refreshStyle();
     const named = types.find((type): type is Effect => type in EFFECTS);
-    const enter = frameOf(localRef.current!, pointRef.current);
+    const enter = frameOf(localRef.current, pointRef.current);
     const isLandingTransition = landingDirectionRef.current !== null;
     const selectedEffect = reduce
       ? 'fade'

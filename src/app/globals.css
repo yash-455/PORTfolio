@@ -20,11 +20,11 @@
 
 @layer base {
   :root {
-    --background: #f7f7f5; /* Warm off-white */
-    --foreground: #171717; /* Crisp charcoal */
-    --muted: #737373;
-    --border: #e5e5e5;
-    --ring: #737373;
+    --background: #fbf9f4; /* Warm soothing cream/linen */
+    --foreground: #22201d; /* Warm deep charcoal (soft on eyes) */
+    --muted: #6e6962;      /* Balanced warm neutral */
+    --border: #e6e2d8;     /* Soft warm stone border */
+    --ring: #6e6962;
   }
 
   .dark {
@@ -47,7 +47,7 @@
 }
 
 body {
-  background-color: #f7f7f5;
+  background-color: #fbf9f4;
   transition: background-color 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -88,8 +88,8 @@ body:not(:has(.landing-shell)) .global-header {
 }
 
 .content-shell {
-  --panel: #f0f0ee;
-  --panel-border: #dededb;
+  --panel: #f3efe6;
+  --panel-border: #e2ddd3;
   position: relative;
   width: calc(100% - 7.6vw);
   min-height: calc(100svh - 28px);
@@ -120,9 +120,9 @@ body:has(.landing-shell) .site-footer {
 }
 
 .landing-shell {
-  --panel: #f0f0ee;
-  --panel-border: #dededb;
-  --landing-muted: #676767;
+  --panel: #f3efe6;
+  --panel-border: #e2ddd3;
+  --landing-muted: #6e6962;
   position: relative;
   min-height: calc(100svh - 28px);
   height: calc(100svh - 28px);

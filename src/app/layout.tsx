@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/animate-ui/components/page-transition";
+import { ScrollToTop } from "@/components/scroll-to-top";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={cn(
         "font-sans",
@@ -56,6 +58,7 @@ export default function RootLayout({
         className={`${instrumentSerif.variable} ${geistSans.variable} ${geistMono.variable} ${geistPixelSquare.variable} font-mono antialiased min-h-screen flex flex-col`}
       >
         <Providers>
+          <ScrollToTop />
           <div className="global-header">
             <Header />
           </div>

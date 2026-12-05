@@ -18,9 +18,9 @@ export default function Contact() {
 
           <ul className="flex flex-col gap-8 text-2xl md:text-3xl font-display font-bold">
             <li>
-              <a href="mailto:your.email@example.com" className="text-foreground hover:opacity-60 transition-opacity flex items-baseline gap-4 md:gap-6 group">
+              <a href="mailto:patelyash8938@gmail.com" className="text-foreground hover:opacity-60 transition-opacity flex items-baseline gap-4 md:gap-6 group">
                 <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground w-24">Email</span>
-                your.email@example.com
+                patelyash8938@gmail.com
               </a>
             </li>
             <li>

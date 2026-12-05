@@ -76,7 +76,7 @@ export function HeroLanding() {
           <a href="https://www.linkedin.com/in/yash-patel-72903839a/" target="_blank" rel="noreferrer">
             LinkedIn
           </a>
-          <a href="mailto:your.email@example.com">Email</a>
+          <a href="mailto:patelyash8938@gmail.com">Email</a>
         </div>
       </footer>
     </main>

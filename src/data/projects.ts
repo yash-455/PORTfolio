@@ -62,9 +62,9 @@ export const projects: Project[] = [
     ],
     summary:
       "An AI-powered legal assistant workspace designed to streamline case management and legal research. It organizes client files and hearing schedules, automatically extracts summaries from complex legal briefs using LLMs, and provides an intelligent conversational assistant grounded in uploaded case documents for fast, context-aware analysis.",
-    image: "/projects/trial-desk.svg",
+    image: "/projects/trial-desk.png",
     images: [
-      "/projects/trial-desk.svg",
+      "/projects/trial-desk.png",
       "/projects/trial-desk-architecture.svg",
     ],
     details: {
