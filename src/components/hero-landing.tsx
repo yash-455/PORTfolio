@@ -47,9 +47,12 @@ export function HeroLanding() {
       <section className="landing-hero">
         <p className="hero-statement">
           I build and ship complete
-          <br className="hidden md:inline" /> software products, from the
-          <br className="hidden md:inline" /> interface to the database to
-          <br className="hidden md:inline" /> the deploy pipeline.
+          <br />
+          software products, from the
+          <br />
+          interface to the database to
+          <br />
+          the deploy pipeline.
         </p>
 
         <div className="hero-bottom">
