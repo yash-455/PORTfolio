@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/header";
- 
+
 const name = "Yash Patel";
 const scrambleCharacters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
@@ -23,7 +23,9 @@ function ScrambleName() {
           const characterProgress = index / name.length;
           if (characterProgress < progress - 0.08) return character;
           if (characterProgress > progress + 0.08) return "";
-          return scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+          return scrambleCharacters[
+            Math.floor(Math.random() * scrambleCharacters.length)
+          ];
         })
         .join("");
 
@@ -41,30 +43,30 @@ export function HeroLanding() {
   return (
     <main className="landing-shell">
       <Header />
+
       <section className="landing-hero">
         <p className="hero-statement">
           I build and ship complete
-          <br />
-          software products, from the
-          <br />
-          interface to the database to
-          <br />
-          the deploy pipeline.
+          <br className="hidden md:inline" /> software products, from the
+          <br className="hidden md:inline" /> interface to the database to
+          <br className="hidden md:inline" /> the deploy pipeline.
         </p>
 
-        <div className="hero-meta" aria-label="Profile highlights">
-          <span>Full-stack software engineer</span>
-          <i />
-          <span>Founder of 3 products</span>
-          <i />
-          <span>Ahmedabad, IND</span>
-          <i />
-          <Link href="/contact">Open to work</Link>
-        </div>
+        <div className="hero-bottom">
+          <div className="hero-meta" aria-label="Profile highlights">
+            <span>Full-stack software engineer</span>
+            <i aria-hidden="true" />
+            <span>Founder of 3 products</span>
+            <i aria-hidden="true" />
+            <span>Ahmedabad, IND</span>
+            <i aria-hidden="true" />
+            <Link href="/contact">Open to work</Link>
+          </div>
 
-        <h1 className="hero-name">
-          <ScrambleName />
-        </h1>
+          <h1 className="hero-name">
+            <ScrambleName />
+          </h1>
+        </div>
       </section>
 
       <footer className="landing-footer">
@@ -73,7 +75,11 @@ export function HeroLanding() {
           <a href="https://github.com/yash-455" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a href="https://www.linkedin.com/in/yash-patel-72903839a/" target="_blank" rel="noreferrer">
+          <a
+            href="https://www.linkedin.com/in/yash-patel-72903839a/"
+            target="_blank"
+            rel="noreferrer"
+          >
             LinkedIn
           </a>
           <a href="mailto:patelyash8938@gmail.com">Email</a>

@@ -6,6 +6,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/animate-ui/components/page-transition";
 import { ScrollToTop } from "@/components/scroll-to-top";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -67,6 +68,7 @@ export default function RootLayout({
           </PageTransition>
           <Footer />
         </Providers>
+        <SpeedInsights />
       </body>
     </html>
   );

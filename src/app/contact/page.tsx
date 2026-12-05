@@ -16,23 +16,42 @@ export default function Contact() {
             I am currently open for new opportunities. Whether you have a question or just want to say hi, feel free to reach out.
           </p>
 
-          <ul className="flex flex-col gap-8 text-2xl md:text-3xl font-display font-bold">
+          <ul className="flex flex-col gap-6 sm:gap-8 text-lg sm:text-2xl md:text-3xl font-display font-bold">
             <li>
-              <a href="mailto:patelyash8938@gmail.com" className="text-foreground hover:opacity-60 transition-opacity flex items-baseline gap-4 md:gap-6 group">
-                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground w-24">Email</span>
-                patelyash8938@gmail.com
+              <a
+                href="mailto:patelyash8938@gmail.com"
+                className="text-foreground hover:opacity-60 transition-opacity flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-6 group break-all sm:break-normal"
+              >
+                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground sm:w-24 shrink-0">
+                  Email
+                </span>
+                <span>patelyash8938@gmail.com</span>
               </a>
             </li>
             <li>
-              <a href="https://github.com/yash-455" target="_blank" rel="noreferrer" className="text-foreground hover:opacity-60 transition-opacity flex items-baseline gap-4 md:gap-6 group">
-                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground w-24">GitHub</span>
-                @yash-455
+              <a
+                href="https://github.com/yash-455"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground hover:opacity-60 transition-opacity flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-6 group"
+              >
+                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground sm:w-24 shrink-0">
+                  GitHub
+                </span>
+                <span>@yash-455</span>
               </a>
             </li>
             <li>
-              <a href="https://www.linkedin.com/in/yash-patel-72903839a/" target="_blank" rel="noreferrer" className="text-foreground hover:opacity-60 transition-opacity flex items-baseline gap-4 md:gap-6 group">
-                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground w-24">LinkedIn</span>
-                in/yash-patel-72903839a
+              <a
+                href="https://www.linkedin.com/in/yash-patel-72903839a/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-foreground hover:opacity-60 transition-opacity flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-6 group break-all sm:break-normal"
+              >
+                <span className="text-xs md:text-sm font-sans tracking-widest uppercase text-muted group-hover:text-foreground sm:w-24 shrink-0">
+                  LinkedIn
+                </span>
+                <span>in/yash-patel-72903839a</span>
               </a>
             </li>
           </ul>
