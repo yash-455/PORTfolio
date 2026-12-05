@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -67,6 +68,7 @@ export default function RootLayout({
           </PageTransition>
           <Footer />
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
