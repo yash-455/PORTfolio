@@ -510,3 +510,35 @@ body:has(.landing-shell) .site-footer {
     animation: none;
   }
 }
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.contact-control {
+  font-size: max(1rem, 1em);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.contact-control:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.contact-control[aria-invalid="true"] {
+  border-color: #b91c1c;
+  background-color: color-mix(in srgb, #dc2626 6%, transparent);
+}
+
+.dark .contact-control[aria-invalid="true"] {
+  border-color: #f87171;
+  background-color: color-mix(in srgb, #ef4444 10%, transparent);
+}
