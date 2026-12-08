@@ -116,6 +116,8 @@ function createGmailTransporter() {
     host: "smtp.gmail.com",
     port: 465,
     secure: true,
+    pool: true,
+    maxConnections: 1,
     auth: {
       user,
       pass,
@@ -141,80 +143,66 @@ export async function sendContactEmails(input: {
     timeZone: "Asia/Kolkata",
   })} IST`;
 
-  await transporter.sendMail({
-    from: `"Portfolio Contact" <${user}>`,
-    to: toEmail,
-    replyTo: input.email,
-    subject: `New portfolio message from ${input.email}`,
-    text: [
-      "You received a new message from your portfolio contact page.",
-      "",
-      `From: ${input.email}`,
-      `Received: ${submittedAt}`,
-      "",
-      "Message:",
-      input.message,
-    ].join("\n"),
-    html: `
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; max-width: 600px; margin: 0 auto; line-height: 1.6;">
-        <h2 style="font-size: 18px; margin: 0 0 16px;">New Portfolio Message</h2>
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-          <tr>
-            <td style="padding: 6px 0; color: #6e6962; width: 90px; vertical-align: top;">From</td>
-            <td style="padding: 6px 0;"><a href="mailto:${escapedEmail}" style="color: #22201d;">${escapedEmail}</a></td>
-          </tr>
-          <tr>
-            <td style="padding: 6px 0; color: #6e6962; vertical-align: top;">Received</td>
-            <td style="padding: 6px 0;">${escapeHtml(submittedAt)}</td>
-          </tr>
-        </table>
-        <div style="border: 1px solid #e6e2d8; border-radius: 12px; padding: 16px; background: #fbf9f4;">
-          <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6962; margin-bottom: 8px;">Message</div>
-          <div style="white-space: pre-wrap;">${escapedMessage}</div>
-        </div>
-      </div>
-    `,
-  });
-
   try {
     await transporter.sendMail({
       from: `"Yash Patel" <${user}>`,
-      to: input.email,
-      replyTo: user,
-      subject: "Thank you for reaching out — Yash Patel",
+      to: toEmail,
+      replyTo: input.email,
+      subject: `New portfolio message from ${input.email}`,
       text: [
-        "Hello,",
+        "You received a new message from your portfolio contact page.",
         "",
-        "Thank you for connecting. I have received your message and will be in touch with you within 24 hours.",
+        `From: ${input.email}`,
+        `Received: ${submittedAt}`,
         "",
-        "Best regards,",
-        "Yash Patel",
-        "",
-        "---",
-        "Your message:",
+        "Message:",
         input.message,
       ].join("\n"),
       html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; max-width: 600px; margin: 0 auto; line-height: 1.6;">
-          <p style="margin: 0 0 14px;">Hello,</p>
-          <p style="margin: 0 0 14px;">
-            Thank you for connecting. I have received your message and will be in touch with you within 24 hours.
-          </p>
-          <p style="margin: 0 0 24px;">
-            Best regards,<br />
-            <strong>Yash Patel</strong>
-          </p>
-          <div style="border-top: 1px solid #e6e2d8; padding-top: 14px; color: #6e6962; font-size: 13px;">
-            <div style="margin-bottom: 6px;">Your message:</div>
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; line-height: 1.6;">
+          <p style="margin: 0 0 12px;"><strong>New Portfolio Message</strong></p>
+          <p style="margin: 0 0 6px;">From: <a href="mailto:${escapedEmail}" style="color: #22201d;">${escapedEmail}</a></p>
+          <p style="margin: 0 0 16px;">Received: ${escapeHtml(submittedAt)}</p>
+          <div style="border: 1px solid #e6e2d8; border-radius: 10px; padding: 14px; background: #fbf9f4; max-width: 600px;">
             <div style="white-space: pre-wrap;">${escapedMessage}</div>
           </div>
         </div>
       `,
     });
 
-    return { autoReplySent: true };
-  } catch (error) {
-    console.error("Failed to send contact auto-reply:", error);
-    return { autoReplySent: false };
+    try {
+      await transporter.sendMail({
+        from: `"Yash Patel" <${user}>`,
+        to: input.email,
+        subject: "Message received — Yash Patel",
+        text: [
+          "Hello,",
+          "",
+          "Thank you for your message through my portfolio website. I have received it and will get back to you within 24 hours.",
+          "",
+          "Best regards,",
+          "Yash Patel",
+        ].join("\n"),
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; line-height: 1.6;">
+            <p style="margin: 0 0 12px;">Hello,</p>
+            <p style="margin: 0 0 12px;">
+              Thank you for your message through my portfolio website. I have received it and will get back to you within 24 hours.
+            </p>
+            <p style="margin: 0;">
+              Best regards,<br />
+              Yash Patel
+            </p>
+          </div>
+        `,
+      });
+
+      return { autoReplySent: true };
+    } catch (error) {
+      console.error("Failed to send contact auto-reply:", error);
+      return { autoReplySent: false };
+    }
+  } finally {
+    transporter.close();
   }
 }
