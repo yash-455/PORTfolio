@@ -46,15 +46,19 @@ export function HeroLanding() {
 
       <section className="landing-hero">
         <div className="hero-top">
-          <p className="hero-statement">
-            I build and ship complete
-            <br />
-            software products, from the
-            <br />
-            interface to the database to
-            <br />
-            the deploy pipeline.
-          </p>
+          <div className="hero-copy">
+            <p className="hero-statement">
+              From pixels to algorithms,
+              <br />
+              I engineer software built
+              <br />
+              for real-world impact.
+            </p>
+            <p className="hero-substatement">
+              Building intuitive interfaces, reliable systems, and AI-powered
+              applications.
+            </p>
+          </div>
 
           <div className="hero-quick-links">
             <Link href="/projects">Explore Projects &rarr;</Link>
@@ -64,9 +68,9 @@ export function HeroLanding() {
 
         <div className="hero-bottom">
           <div className="hero-meta" aria-label="Profile highlights">
-            <span>Full-stack software engineer</span>
+            <span>Full-stack engineering</span>
             <i aria-hidden="true" />
-            <span>Founder of 3 products</span>
+            <span>Backend &amp; AI systems</span>
             <i aria-hidden="true" />
             <span>Ahmedabad, IND</span>
             <i aria-hidden="true" />

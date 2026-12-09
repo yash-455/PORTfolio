@@ -192,6 +192,10 @@ body:has(.landing-shell) .site-footer {
   display: none;
 }
 
+.hero-copy {
+  max-width: 100%;
+}
+
 .hero-statement {
   margin: 0;
   animation: hero-copy-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
@@ -201,6 +205,18 @@ body:has(.landing-shell) .site-footer {
   font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 1.28;
+}
+
+.hero-substatement {
+  max-width: 54ch;
+  margin: 18px 0 0;
+  animation: hero-copy-in 900ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.05vw, 18px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.5;
 }
 
 .hero-bottom {
@@ -393,6 +409,11 @@ body:has(.landing-shell) .site-footer {
     letter-spacing: -0.04em;
   }
 
+  .hero-substatement {
+    margin-top: 14px;
+    font-size: clamp(14px, 2.2vw, 17px);
+  }
+
   .hero-bottom {
     display: flex;
     flex-direction: column;
@@ -479,6 +500,11 @@ body:has(.landing-shell) .site-footer {
     letter-spacing: -0.04em;
   }
 
+  .hero-substatement {
+    margin-top: 12px;
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+
   .hero-bottom {
     gap: 20px;
   }
@@ -504,6 +530,7 @@ body:has(.landing-shell) .site-footer {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-statement,
+  .hero-substatement,
   .hero-quick-links,
   .hero-meta,
   .hero-name {
