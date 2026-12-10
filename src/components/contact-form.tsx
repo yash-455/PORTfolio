@@ -1,15 +1,23 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { AlertCircle, CheckCircle2, Loader2, Send, X } from "lucide-react";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_MESSAGE_LENGTH = 5000;
+const TOAST_DURATION_MS = 3000;
+const TOAST_EXIT_MS = 220;
 
 interface FieldErrors {
   email?: string;
   message?: string;
+}
+
+interface ToastState {
+  id: number;
+  variant: "success" | "error";
+  message: string;
 }
 
 function validateEmail(value: string): string | undefined {
@@ -44,7 +52,12 @@ export function ContactForm() {
 
   const emailInputRef = useRef<HTMLInputElement>(null);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
+  const toastRef = useRef<HTMLDivElement>(null);
+  const priorFocusRef = useRef<HTMLElement | null>(null);
+  const toastIdRef = useRef(0);
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastDismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastCleanupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -55,19 +68,129 @@ export function ContactForm() {
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [serverFieldErrors, setServerFieldErrors] = useState<FieldErrors>({});
 
-  const [status, setStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
-  const [feedbackMessage, setFeedbackMessage] = useState("");
-  const [liveErrorAnnouncement, setLiveErrorAnnouncement] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
+  const [liveAnnouncement, setLiveAnnouncement] = useState("");
+
+  const clearToastTimers = useCallback(() => {
+    if (toastDismissTimerRef.current) {
+      clearTimeout(toastDismissTimerRef.current);
+      toastDismissTimerRef.current = null;
+    }
+    if (toastCleanupTimerRef.current) {
+      clearTimeout(toastCleanupTimerRef.current);
+      toastCleanupTimerRef.current = null;
+    }
+  }, []);
+
+  const dismissToast = useCallback(
+    (targetId: number, restoreFocus = false) => {
+      clearToastTimers();
+
+      const el = toastRef.current;
+      const wasFocusedInside = Boolean(
+        el && document.activeElement && el.contains(document.activeElement),
+      );
+
+      if (el && typeof el.hidePopover === "function") {
+        try {
+          if (el.matches(":popover-open")) {
+            el.hidePopover();
+          }
+        } catch {
+          // Ignore if already closed.
+        }
+      }
+
+      if (restoreFocus && wasFocusedInside && priorFocusRef.current?.isConnected) {
+        priorFocusRef.current.focus();
+      }
+
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const supportsPopover =
+        typeof HTMLElement !== "undefined" &&
+        "popover" in HTMLElement.prototype;
+
+      if (prefersReducedMotion || !supportsPopover) {
+        setToast((current) => (current?.id === targetId ? null : current));
+        return;
+      }
+
+      toastCleanupTimerRef.current = setTimeout(() => {
+        setToast((current) => (current?.id === targetId ? null : current));
+      }, TOAST_EXIT_MS);
+    },
+    [clearToastTimers],
+  );
+
+  const scheduleToastDismiss = useCallback(
+    (targetId: number) => {
+      if (toastDismissTimerRef.current) {
+        clearTimeout(toastDismissTimerRef.current);
+      }
+      toastDismissTimerRef.current = setTimeout(() => {
+        const el = toastRef.current;
+        if (el && document.activeElement && el.contains(document.activeElement)) {
+          return;
+        }
+        dismissToast(targetId, false);
+      }, TOAST_DURATION_MS);
+    },
+    [dismissToast],
+  );
+
+  const showToast = useCallback(
+    (variant: ToastState["variant"], toastMessage: string) => {
+      clearToastTimers();
+      const nextId = ++toastIdRef.current;
+      setToast({ id: nextId, variant, message: toastMessage });
+
+      const docWithNotify = document as Document & {
+        ariaNotify?: (text: string) => void;
+      };
+      if (typeof docWithNotify.ariaNotify === "function") {
+        docWithNotify.ariaNotify(toastMessage);
+      } else {
+        setLiveAnnouncement("");
+        requestAnimationFrame(() => {
+          setLiveAnnouncement(toastMessage);
+        });
+      }
+    },
+    [clearToastTimers],
+  );
 
   useEffect(() => {
     return () => {
       if (announceTimerRef.current) {
         clearTimeout(announceTimerRef.current);
       }
+      clearToastTimers();
     };
-  }, []);
+  }, [clearToastTimers]);
+
+  useEffect(() => {
+    if (!toast) return;
+
+    const el = toastRef.current;
+    if (el && typeof el.showPopover === "function") {
+      try {
+        if (!el.matches(":popover-open")) {
+          el.showPopover();
+        }
+      } catch {
+        // Ignore if already open or unsupported.
+      }
+    }
+
+    scheduleToastDismiss(toast.id);
+
+    return () => {
+      clearToastTimers();
+    };
+  }, [toast, scheduleToastDismiss, clearToastTimers]);
 
   const clientEmailError = validateEmail(email);
   const clientMessageError = validateMessage(message);
@@ -91,9 +214,9 @@ export function ContactForm() {
     if (announceTimerRef.current) {
       clearTimeout(announceTimerRef.current);
     }
-    setLiveErrorAnnouncement("");
+    setLiveAnnouncement("");
     announceTimerRef.current = setTimeout(() => {
-      setLiveErrorAnnouncement(`${label}: ${errorText}`);
+      setLiveAnnouncement(`${label}: ${errorText}`);
     }, 450);
   };
 
@@ -103,12 +226,8 @@ export function ContactForm() {
     if (serverFieldErrors.email) {
       setServerFieldErrors((prev) => ({ ...prev, email: undefined }));
     }
-    if (status !== "idle" && status !== "submitting") {
-      setStatus("idle");
-      setFeedbackMessage("");
-    }
     if (!validateEmail(value)) {
-      setLiveErrorAnnouncement("");
+      setLiveAnnouncement("");
     }
   };
 
@@ -118,12 +237,8 @@ export function ContactForm() {
     if (serverFieldErrors.message) {
       setServerFieldErrors((prev) => ({ ...prev, message: undefined }));
     }
-    if (status !== "idle" && status !== "submitting") {
-      setStatus("idle");
-      setFeedbackMessage("");
-    }
     if (!validateMessage(value)) {
-      setLiveErrorAnnouncement("");
+      setLiveAnnouncement("");
     }
   };
 
@@ -147,11 +262,10 @@ export function ContactForm() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status === "submitting") return;
+    if (isSubmitting) return;
 
     setSubmitAttempted(true);
     setServerFieldErrors({});
-    setFeedbackMessage("");
 
     const nextEmailError = validateEmail(email);
     const nextMessageError = validateMessage(message);
@@ -166,7 +280,7 @@ export function ContactForm() {
       return;
     }
 
-    setStatus("submitting");
+    setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/contact", {
@@ -194,9 +308,10 @@ export function ContactForm() {
           } else if (payload.fieldErrors.message) {
             messageInputRef.current?.focus();
           }
+          return;
         }
-        setStatus("error");
-        setFeedbackMessage(
+        showToast(
+          "error",
           payload?.error ||
             "Could not send your message right now. Please try again or email patelyash8938@gmail.com directly.",
         );
@@ -210,22 +325,23 @@ export function ContactForm() {
       setBlurred({ email: false, message: false });
       setSubmitAttempted(false);
       setServerFieldErrors({});
-      setLiveErrorAnnouncement("");
-      setStatus("success");
-      setFeedbackMessage(
+      setLiveAnnouncement("");
+      showToast(
+        "success",
         payload.autoReplySent === false
           ? "Your message has been delivered to Yash Patel. A confirmation email could not be sent to that address, so please double-check it if you need a reply."
           : "Message sent! A confirmation email has been sent to you, and I will connect within 24 hours.",
       );
     } catch {
-      setStatus("error");
-      setFeedbackMessage(
+      showToast(
+        "error",
         "Network error while sending your message. Please check your connection and try again.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const isSubmitting = status === "submitting";
   const emailDescribedBy = showEmailError
     ? `${emailHintId} ${emailErrorId}`
     : emailHintId;
@@ -347,7 +463,7 @@ export function ContactForm() {
           )}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-1">
+        <div className="pt-1">
           <button
             type="submit"
             disabled={isSubmitting}
@@ -370,26 +486,41 @@ export function ContactForm() {
               </>
             )}
           </button>
-          <p className="text-xs font-sans text-muted">
-            You&apos;ll receive a confirmation email right away.
-          </p>
         </div>
 
         <div aria-live="polite" className="visually-hidden">
-          {liveErrorAnnouncement}
+          {liveAnnouncement}
         </div>
+      </form>
 
-        {feedbackMessage && (
+      <div role="region" aria-label="Notifications">
+        {toast && (
           <div
-            role="status"
-            aria-live="polite"
-            className={`rounded-xl border px-4 py-3 text-sm font-sans flex items-start gap-2.5 ${
-              status === "success"
-                ? "border-emerald-700/25 bg-emerald-500/10 text-emerald-900 dark:border-emerald-400/25 dark:text-emerald-200"
-                : "border-red-700/25 bg-red-500/10 text-red-900 dark:border-red-400/25 dark:text-red-200"
-            }`}
+            key={toast.id}
+            ref={toastRef}
+            popover="manual"
+            onFocusCapture={(event) => {
+              const previousFocus = event.relatedTarget;
+              if (
+                previousFocus instanceof HTMLElement &&
+                !toastRef.current?.contains(previousFocus)
+              ) {
+                priorFocusRef.current = previousFocus;
+              }
+              if (toastDismissTimerRef.current) {
+                clearTimeout(toastDismissTimerRef.current);
+                toastDismissTimerRef.current = null;
+              }
+            }}
+            onBlurCapture={(event) => {
+              const nextFocus = event.relatedTarget as Node | null;
+              if (!toastRef.current?.contains(nextFocus)) {
+                scheduleToastDismiss(toast.id);
+              }
+            }}
+            className="contact-toast rounded-xl border border-border bg-background/95 backdrop-blur-md px-4 py-3 text-sm font-sans text-foreground shadow-lg flex items-start gap-3"
           >
-            {status === "success" ? (
+            {toast.variant === "success" ? (
               <CheckCircle2
                 size={18}
                 className="shrink-0 mt-0.5"
@@ -402,10 +533,18 @@ export function ContactForm() {
                 aria-hidden="true"
               />
             )}
-            <span>{feedbackMessage}</span>
+            <span className="flex-1 leading-relaxed">{toast.message}</span>
+            <button
+              type="button"
+              onClick={() => dismissToast(toast.id, true)}
+              aria-label="Close notification"
+              className="shrink-0 -mr-1 -mt-0.5 p-1 rounded-md text-muted hover:text-foreground hover:bg-foreground/10 transition-colors cursor-pointer"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
           </div>
         )}
-      </form>
+      </div>
     </div>
   );
 }

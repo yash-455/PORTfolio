@@ -69,7 +69,7 @@ export default function RootLayout({
           </PageTransition>
           <Footer />
         </Providers>
-/        <Analytics />
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>

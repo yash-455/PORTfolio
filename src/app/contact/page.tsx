@@ -3,10 +3,11 @@ import { ContactForm } from "@/components/contact-form";
 export const metadata = {
   title: "Contact | Yash Patel",
   description:
-    "Get in touch with Yash Patel about software development opportunities.",
+    "Get in touch with Yash about software development opportunities.",
 };
 
 export default function Contact() {
+
   return (
     <main className="content-shell">
       <div className="w-full max-w-5xl mx-auto px-6 sm:px-8 md:px-12">
