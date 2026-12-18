@@ -1,5 +1,3 @@
-import nodemailer from "nodemailer";
-
 export const DEFAULT_OWNER_EMAIL = "patelyash8938@gmail.com";
 export const MAX_EMAIL_LENGTH = 254;
 export const MAX_MESSAGE_LENGTH = 5000;
@@ -81,128 +79,88 @@ export function validateContactInput(raw: unknown): ValidationResult {
   };
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+function isValidHttpsUrl(value: string): boolean {
+  if (!value) return false;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
-function getGmailCredentials() {
-  const user = process.env.GMAIL_USER?.trim() || DEFAULT_OWNER_EMAIL;
-  const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "").trim() || "";
-  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || user;
+function getAppsScriptConfig() {
+  const url = process.env.GOOGLE_APPS_SCRIPT_URL?.trim() || "";
+  const secret = process.env.GOOGLE_APPS_SCRIPT_SECRET?.trim() || "";
+  const toEmail = process.env.CONTACT_TO_EMAIL?.trim() || DEFAULT_OWNER_EMAIL;
 
-  return { user, pass, toEmail };
+  return { url, secret, toEmail };
 }
 
 export function isMailConfigured(): boolean {
-  const { user, pass } = getGmailCredentials();
-  return Boolean(user && pass);
+  const { url, secret } = getAppsScriptConfig();
+  return isValidHttpsUrl(url) && Boolean(secret);
 }
 
-function createGmailTransporter() {
-  const { user, pass } = getGmailCredentials();
-
-  if (!user || !pass) {
-    throw new Error(
-      "Missing GMAIL_USER or GMAIL_APP_PASSWORD environment variable.",
-    );
-  }
-
-  return nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    pool: true,
-    maxConnections: 1,
-    auth: {
-      user,
-      pass,
-    },
-  });
+interface AppsScriptResponse {
+  ok?: boolean;
+  autoReplySent?: boolean;
+  error?: string;
 }
 
 /**
- * Send the portfolio owner notification first, then send the visitor auto-reply.
+ * Forward the validated contact submission to the Google Apps Script Web App,
+ * which sends the owner notification first and then the visitor auto-reply.
  */
 export async function sendContactEmails(input: {
   email: string;
   message: string;
 }): Promise<{ autoReplySent: boolean }> {
-  const { user, toEmail } = getGmailCredentials();
-  const transporter = createGmailTransporter();
+  const { url, secret, toEmail } = getAppsScriptConfig();
 
-  const escapedEmail = escapeHtml(input.email);
-  const escapedMessage = escapeHtml(input.message);
+  if (!isValidHttpsUrl(url) || !secret) {
+    throw new Error(
+      "Missing or invalid GOOGLE_APPS_SCRIPT_URL or GOOGLE_APPS_SCRIPT_SECRET environment variable.",
+    );
+  }
+
   const submittedAt = `${new Date().toLocaleString("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Kolkata",
   })} IST`;
 
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      secret,
+      email: input.email,
+      message: input.message,
+      toEmail,
+      submittedAt,
+    }),
+    redirect: "follow",
+    signal: AbortSignal.timeout(15000),
+  });
+
+  const rawBody = await response.text();
+  let payload: AppsScriptResponse | null = null;
+
   try {
-    await transporter.sendMail({
-      from: `"Yash Patel" <${user}>`,
-      to: toEmail,
-      replyTo: input.email,
-      subject: `New portfolio message from ${input.email}`,
-      text: [
-        "You received a new message from your portfolio contact page.",
-        "",
-        `From: ${input.email}`,
-        `Received: ${submittedAt}`,
-        "",
-        "Message:",
-        input.message,
-      ].join("\n"),
-      html: `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; line-height: 1.6;">
-          <p style="margin: 0 0 12px;"><strong>New Portfolio Message</strong></p>
-          <p style="margin: 0 0 6px;">From: <a href="mailto:${escapedEmail}" style="color: #22201d;">${escapedEmail}</a></p>
-          <p style="margin: 0 0 16px;">Received: ${escapeHtml(submittedAt)}</p>
-          <div style="border: 1px solid #e6e2d8; border-radius: 10px; padding: 14px; background: #fbf9f4; max-width: 600px;">
-            <div style="white-space: pre-wrap;">${escapedMessage}</div>
-          </div>
-        </div>
-      `,
-    });
-
-    try {
-      await transporter.sendMail({
-        from: `"Yash Patel" <${user}>`,
-        to: input.email,
-        subject: "Message received — Yash Patel",
-        text: [
-          "Hello,",
-          "",
-          "Thank you for your message through my portfolio website. I have received it and will get back to you within 24 hours.",
-          "",
-          "Best regards,",
-          "Yash Patel",
-        ].join("\n"),
-        html: `
-          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #22201d; line-height: 1.6;">
-            <p style="margin: 0 0 12px;">Hello,</p>
-            <p style="margin: 0 0 12px;">
-              Thank you for your message through my portfolio website. I have received it and will get back to you within 24 hours.
-            </p>
-            <p style="margin: 0;">
-              Best regards,<br />
-              Yash Patel
-            </p>
-          </div>
-        `,
-      });
-
-      return { autoReplySent: true };
-    } catch (error) {
-      console.error("Failed to send contact auto-reply:", error);
-      return { autoReplySent: false };
-    }
-  } finally {
-    transporter.close();
+    payload = JSON.parse(rawBody) as AppsScriptResponse;
+  } catch {
+    throw new Error(
+      `Apps Script returned a non-JSON response (HTTP ${response.status}). Check that the Web App is deployed with access set to "Anyone".`,
+    );
   }
+
+  if (!response.ok || !payload?.ok) {
+    throw new Error(
+      payload?.error ||
+        `Apps Script request failed with HTTP ${response.status}.`,
+    );
+  }
+
+  return { autoReplySent: Boolean(payload.autoReplySent) };
 }

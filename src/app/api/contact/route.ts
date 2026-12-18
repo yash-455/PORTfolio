@@ -104,7 +104,7 @@ export async function POST(request: Request) {
 
   if (!isMailConfigured()) {
     console.error(
-      "Contact form email delivery is not configured: missing GMAIL_APP_PASSWORD.",
+      "Contact form email delivery is not configured: missing GOOGLE_APPS_SCRIPT_URL or GOOGLE_APPS_SCRIPT_SECRET.",
     );
     return Response.json(
       {
